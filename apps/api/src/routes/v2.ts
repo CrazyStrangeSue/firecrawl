@@ -31,6 +31,7 @@ import {
 import { queueStatusController } from "../controllers/v2/queue-status";
 import { creditUsageHistoricalController } from "../controllers/v2/credit-usage-historical";
 import { tokenUsageHistoricalController } from "../controllers/v2/token-usage-historical";
+import { llmController } from "../controllers/v2/llm";
 import { paymentMiddleware } from "x402-express";
 import { facilitator } from "@coinbase/x402";
 
@@ -315,4 +316,47 @@ v2Router.post(
   countryCheck,
   blocklistMiddleware,
   wrap(x402SearchController),
+);
+
+// LLM Wrapper endpoints
+v2Router.post(
+  "/llm/complete",
+  authMiddleware(RateLimiterMode.Extract),
+  wrap(llmController.complete),
+);
+
+v2Router.post(
+  "/llm/stream",
+  authMiddleware(RateLimiterMode.Extract),
+  wrap(llmController.stream),
+);
+
+v2Router.get(
+  "/llm/providers",
+  authMiddleware(RateLimiterMode.ExtractStatus),
+  wrap(llmController.providers),
+);
+
+v2Router.get(
+  "/llm/health",
+  authMiddleware(RateLimiterMode.ExtractStatus),
+  wrap(llmController.health),
+);
+
+v2Router.get(
+  "/llm/rate-limits",
+  authMiddleware(RateLimiterMode.ExtractStatus),
+  wrap(llmController.rateLimits),
+);
+
+v2Router.post(
+  "/llm/test-vision",
+  authMiddleware(RateLimiterMode.Extract),
+  wrap(llmController.testVision),
+);
+
+v2Router.post(
+  "/llm/compare",
+  authMiddleware(RateLimiterMode.Extract),
+  wrap(llmController.compare),
 );
