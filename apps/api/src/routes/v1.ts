@@ -37,6 +37,7 @@ import { paymentMiddleware } from "x402-express";
 import { queueStatusController } from "../controllers/v1/queue-status";
 import { creditUsageHistoricalController } from "../controllers/v1/credit-usage-historical";
 import { tokenUsageHistoricalController } from "../controllers/v1/token-usage-historical";
+import { genesisController } from "../controllers/v1/genesis";
 import { facilitator } from "@coinbase/x402";
 
 expressWs(express());
@@ -311,4 +312,11 @@ v1Router.post(
   authMiddleware(RateLimiterMode.Search),
   countryCheck,
   wrap(x402SearchController),
+);
+
+v1Router.post(
+  "/discuss",
+  authMiddleware(RateLimiterMode.Search),
+  countryCheck,
+  genesisController,
 );
