@@ -9,6 +9,9 @@ import {
 } from "./types";
 import { v4 as uuidv4 } from "uuid";
 import { addScrapeJob, waitForJob } from "../../services/queue-jobs";
+
+// TODO: Ubuntu integration here - Import Ubuntu integration components for task routing
+// import { UbuntuIntegrationFactory } from "../../interfaces/ubuntuIntegration";
 import { getJobPriority } from "../../lib/job-priority";
 import { hasFormatOfType } from "../../lib/format-utils";
 import { TransportableError } from "../../lib/error";
@@ -83,6 +86,15 @@ export async function scrapeController(
         team_id: req.auth.team_id,
         zeroDataRetention,
       });
+
+      // TODO: Ubuntu integration here - Check for Ubuntu task routing
+      if (process.env.UBUNTU_ENABLED === 'true') {
+        logger.info('Ubuntu integration available - will route based on task complexity', {
+          url: req.body.url,
+          origin: req.body.origin,
+        });
+        // Future: Implement decision logic here to route to Ubuntu or Windows
+      }
 
       const middlewareTime = controllerStartTime - middlewareStartTime;
 
