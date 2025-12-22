@@ -1,0 +1,210 @@
+# Ubuntu Integration Configuration Template
+# 
+# This configuration file defines the settings for Ubuntu-Windows Redis integration
+# Copy this file and rename to ubuntu_integration.local.yaml for local development
+# 
+# TODO: Ubuntu integration here - Configure actual Redis connection when Ubuntu integration is enabled
+
+# Redis Configuration
+redis:
+  # Redis server host (default: localhost)
+  host: "localhost"
+  
+  # Redis server port (default: 6379)
+  port: 6379
+  
+  # Redis database number (default: 0)
+  database: 0
+  
+  # Redis connection password (optional)
+  password: null
+  
+  # Connection timeout in milliseconds
+  connect_timeout_ms: 5000
+  
+  # Reconnection attempts
+  max_reconnect_attempts: 5
+  
+  # Enable Redis pub/sub for task communication
+  # Set to true when Ubuntu integration is active
+  enabled: false
+
+# Message Protocol Specification
+# JSON schema definitions for inter-environment communication
+protocol:
+  # Task message schema
+  task_message:
+    type: "object"
+    required: ["taskId", "source", "target", "type", "payload"]
+    properties:
+      taskId:
+        type: "string"
+        description: "Unique identifier for the task"
+      source:
+        type: "string"
+        enum: ["ubuntu", "windows"]
+        description: "Source environment"
+      target:
+        type: "string"
+        enum: ["ubuntu", "windows"]
+        description: "Target environment"
+      type:
+        type: "string"
+        description: "Task type (e.g., 'scrape', 'crawl', 'extract')"
+      priority:
+        type: "integer"
+        minimum: 1
+        maximum: 10
+        description: "Task priority (1=low, 10=high)"
+      payload:
+        type: "object"
+        description: "Task-specific data"
+      timeoutMs:
+        type: "integer"
+        description: "Task timeout in milliseconds"
+        
+  # Result message schema
+  result_message:
+    type: "object"
+    required: ["taskId", "status", "timestamp"]
+    properties:
+      taskId:
+        type: "string"
+        description: "Original task identifier"
+      status:
+        type: "string"
+        enum: ["success", "failure", "partial"]
+        description: "Task execution status"
+      results:
+        type: "array"
+        description: "Array of execution results"
+        items:
+          type: "object"
+          properties:
+            data: {}
+            metadata: {}
+            error: 
+              type: "string"
+      errors:
+        type: "array"
+        description: "Array of error messages"
+        items:
+          type: "string"
+      executionTimeMs:
+        type: "integer"
+        description: "Total execution time in milliseconds"
+      timestamp:
+        type: "string"
+        format: "date-time"
+        description: "Result generation timestamp"
+
+# Decision Logic Thresholds
+# Rules for determining when to escalate tasks between environments
+decision_rules:
+  # When to escalate to Windows (Ubuntu -> Windows)
+  escalate_to_windows:
+    # Task complexity threshold (1-10 scale)
+    complexity_threshold: 8
+    
+    # Resource requirements that trigger Windows escalation
+    resource_requirements:
+      min_memory_gb: 16
+      min_gpu_memory_gb: 8
+      requires_specialized_software: true
+      
+    # Scrape/crawl depth threshold
+    max_depth_for_ubuntu: 3
+    
+    # Content type escalation rules
+    content_type_escalation: 
+      - "video_streaming"
+      - "complex_interactions"
+      - "authenticated_sessions"
+      
+  # When to handle locally (Ubuntu only)
+  handle_locally:
+    # Task complexity below this threshold stays in Ubuntu
+    complexity_threshold: 5
+    
+    # Maximum scope for local handling
+    max_urls: 100
+    max_depth: 3
+    
+    # Supported content types for local execution
+    supported_content_types:
+      - "static_html"
+      - "simple_api"
+      - "basic_scraping"
+      
+    # Resource limits for local execution
+    max_memory_gb: 8
+    max_execution_time_minutes: 30
+
+# Redis Channel Configuration
+# Pub/sub channel patterns for Ubuntu-Windows communication
+channels:
+  # Task submission channels
+  task:
+    ubuntu_to_windows: "genesis:task:ubuntu:windows"
+    windows_to_ubuntu: "genesis:task:windows:ubuntu"
+    ubuntu_internal: "genesis:task:ubuntu:internal"
+    windows_internal: "genesis:task:windows:internal"
+    
+  # Result notification channels
+  result:
+    ubuntu_results: "genesis:result:ubuntu:*"
+    windows_results: "genesis:result:windows:*"
+    completion: "genesis:result:completed"
+    
+  # Knowledge sync channels
+  knowledge:
+    ubuntu_updates: "genesis:knowledge:ubuntu:updates"
+    windows_updates: "genesis:knowledge:windows:updates"
+    sync_request: "genesis:knowledge:sync:request"
+    sync_response: "genesis:knowledge:sync:response"
+    
+  # System health and monitoring
+  health:
+    ubuntu_heartbeat: "genesis:health:ubuntu:heartbeat"
+    windows_heartbeat: "genesis:health:windows:heartbeat"
+    status_request: "genesis:health:status:request"
+    status_response: "genesis:health:status:response"
+
+# Extension point markers
+# These paths should be monitored for TODO: Ubuntu integration here comments
+extension_points:
+  task_processing:
+    - "src/controllers/taskController.ts"
+    - "src/services/worker/taskHandler.ts"
+    - "src/lib/taskProcessor.ts"
+    
+  result_handling:
+    - "src/controllers/resultController.ts"
+    - "src/services/resultProcessor.ts"
+    - "src/lib/resultAggregator.ts"
+    
+  resource_management:
+    - "src/services/resourceManager.ts"
+    - "src/lib/resourceAllocator.ts"
+
+# Logging and monitoring
+logging:
+  # Enable Ubuntu integration logging
+  enabled: false
+  
+  # Log level for integration events
+  level: "info"
+  
+  # Log integration metrics
+  metrics:
+    task_count: true
+    execution_time: true
+    success_rate: true
+    
+  # Queue monitoring
+  queue_monitoring:
+    enabled: false
+    check_interval_seconds: 30
+    alert_threshold:
+      queue_size: 1000
+      processing_time_ms: 60000

@@ -23,6 +23,9 @@ import { abTestJob } from "./ab-test";
 import { NuQJob, scrapeQueue } from "./worker/nuq";
 import { serializeTraceContext } from "../lib/otel-tracer";
 
+// TODO: Ubuntu integration here - Import Ubuntu integration interfaces when implementing
+// import { RedisConnector, ExecutionManager, KnowledgeBaseSyncer } from "../interfaces/ubuntuIntegration";
+
 /**
  * Checks if a job is a crawl or batch scrape based on its options
  * @param options The job options containing crawlerOptions and crawl_id
@@ -34,6 +37,7 @@ function isCrawlOrBatchScrape(options: {
 }): boolean {
   // If crawlerOptions exists, it's a crawl
   // If crawl_id exists but no crawlerOptions, it's a batch scrape
+  // TODO: Ubuntu integration here - Add Ubuntu vs Windows routing logic
   return !!options.crawlerOptions || !!options.crawl_id;
 }
 

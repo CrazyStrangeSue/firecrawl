@@ -40,6 +40,9 @@ const { createBullBoard } = require("@bull-board/api");
 const { BullMQAdapter } = require("@bull-board/api/bullMQAdapter");
 const { ExpressAdapter } = require("@bull-board/express");
 
+// TODO: Ubuntu integration here - Import Ubuntu integration interfaces
+import { UbuntuIntegrationFactory, RedisConnector, ExecutionManager, KnowledgeBaseSyncer } from "./interfaces/ubuntuIntegration";
+
 const numCPUs = process.env.ENV === "local" ? 2 : os.cpus().length;
 logger.info(`Number of CPUs: ${numCPUs} available`);
 
@@ -108,6 +111,29 @@ const DEFAULT_PORT = process.env.PORT ?? 3002;
 const HOST = process.env.HOST ?? "localhost";
 
 async function startServer(port = DEFAULT_PORT) {
+  // TODO: Ubuntu integration here - Initialize Ubuntu integration components if enabled
+  let redisConnector: RedisConnector | null = null;
+  let executionManager: ExecutionManager | null = null;
+  let knowledgeBaseSyncer: KnowledgeBaseSyncer | null = null;
+  
+  if (process.env.UBUNTU_ENABLED === 'true') {
+    logger.info('Ubuntu integration enabled - initializing components');
+    try {
+      redisConnector = UbuntuIntegrationFactory.createRedisConnector();
+      executionManager = UbuntuIntegrationFactory.createExecutionManager();
+      knowledgeBaseSyncer = UbuntuIntegrationFactory.createKnowledgeBaseSyncer();
+      
+      // TODO: Ubuntu integration here - Implement actual Redis client connection
+      // await redisConnector.connect();
+      logger.info('Ubuntu integration components initialized (stub)');
+    } catch (error) {
+      logger.error('Failed to initialize Ubuntu integration', { error });
+      // Continue in standalone mode if Ubuntu integration fails
+    }
+  } else {
+    logger.info('Running in standalone mode - Ubuntu integration disabled');
+  }
+
   try {
     await initializeBlocklist();
   } catch (error) {
@@ -115,15 +141,37 @@ async function startServer(port = DEFAULT_PORT) {
     throw error;
   }
 
+  // TODO: Ubuntu integration here - Load Ubuntu routes if integration is enabled
+  if (redisConnector?.isHealthy()) {
+    // Add Ubuntu-specific routes and middleware
+    logger.info('Ubuntu Redis connection healthy - adding Ubuntu routes');
+  }
+
   // Attach WebSocket proxy to the Express app
   attachWsProxy(app);
 
   const server = app.listen(Number(port), HOST, () => {
     logger.info(`Worker ${process.pid} listening on port ${port}`);
+    if (process.env.UBUNTU_ENABLED === 'true') {
+      logger.info('Ubuntu integration mode: ENABLED');
+    } else {
+      logger.info('Ubuntu integration mode: DISABLED (standalone)');
+    }
   });
 
   const exitHandler = async () => {
     logger.info("SIGTERM signal received: closing HTTP server");
+    
+    // TODO: Ubuntu integration here - Cleanup Ubuntu integration components
+    if (redisConnector && process.env.UBUNTU_ENABLED === 'true') {
+      try {
+        logger.info('Disconnecting Ubuntu Redis connector');
+        // await redisConnector.disconnect();
+      } catch (error) {
+        logger.error('Error during Ubuntu integration shutdown', { error });
+      }
+    }
+    
     if (process.env.IS_KUBERNETES === "true") {
       // Account for GCE load balancer drain timeout
       logger.info("Waiting 60s for GCE load balancer drain timeout");
