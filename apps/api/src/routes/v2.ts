@@ -19,6 +19,8 @@ import { concurrencyCheckController } from "../controllers/v2/concurrency-check"
 import { crawlStatusWSController } from "../controllers/v2/crawl-status-ws";
 import { extractController } from "../controllers/v2/extract";
 import { extractStatusController } from "../controllers/v2/extract-status";
+import { GenesisPersistence } from "../../../src/lib/genesis";
+import * as Sentry from "@sentry/node";
 import {
   authMiddleware,
   checkCreditsMiddleware,
@@ -315,4 +317,50 @@ v2Router.post(
   countryCheck,
   blocklistMiddleware,
   wrap(x402SearchController),
+);
+
+// Genesis - Knowledge Base & Persistence Layer routes
+v2Router.post(
+  "/genesis/discussion/create",
+  wrap(createDiscussionController),
+);
+
+v2Router.get(
+  "/genesis/discussion/:discussion_id",
+  wrap(getDiscussionController),
+);
+
+v2Router.get(
+  "/genesis/discussions",
+  wrap(listDiscussionsController),
+);
+
+v2Router.post(
+  "/genesis/discussion/:discussion_id/expert-response",
+  wrap(addExpertResponseController),
+);
+
+v2Router.post(
+  "/genesis/discussion/:discussion_id/final-plan",
+  wrap(saveFinalPlanController),
+);
+
+v2Router.get(
+  "/genesis/discussions/query",
+  wrap(queryByUserQueryController),
+);
+
+v2Router.get(
+  "/genesis/discussions/by-model",
+  wrap(queryByModelController),
+);
+
+v2Router.get(
+  "/genesis/training-dataset/export",
+  wrap(exportTrainingDatasetController),
+);
+
+v2Router.get(
+  "/genesis/stats",
+  wrap(getDiscussionStatsController),
 );
