@@ -3,11 +3,13 @@ import { logger } from "../lib/logger";
 import IORedis from "ioredis";
 import { BullMQOtel } from "bullmq-otel";
 import type { DeepResearchServiceOptions } from "../lib/deep-research/deep-research-service";
+import type { GenesisServiceOptions } from "../lib/genesis/genesis-service";
 
 let extractQueue: Queue;
 let loggingQueue: Queue;
 let indexQueue: Queue;
 let deepResearchQueue: Queue;
+let genesisQueue: Queue;
 let generateLlmsTxtQueue: Queue;
 let billingQueue: Queue;
 let precrawlQueue: Queue;
@@ -122,4 +124,25 @@ export function getPrecrawlQueue() {
     });
   }
   return precrawlQueue;
+}
+
+export function getGenesisQueue() {
+  if (!genesisQueue) {
+    genesisQueue = new Queue<GenesisServiceOptions>(
+      genesisQueueName,
+      {
+        connection: getRedisConnection(),
+        defaultJobOptions: {
+          removeOnComplete: {
+            age: 90000, // 25 hours
+          },
+          removeOnFail: {
+            age: 90000, // 25 hours
+          },
+        },
+        telemetry: new BullMQOtel("firecrawl-bullmq"),
+      },
+    );
+  }
+  return genesisQueue;
 }
